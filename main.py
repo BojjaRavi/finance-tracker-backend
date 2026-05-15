@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import json
 import os
 from dotenv import load_dotenv
 from services.ai_service import AIService
@@ -12,7 +13,7 @@ load_dotenv()
 
 # Import routes
 from routes.auth_routes import router as auth_router
-from routes.income_routes import router as income_router
+from routes.income_routes import router as income_router 
 from routes.expense_routes import router as expense_router
 from routes.budget_routes import router as budget_router
 from routes.dashboard_routes import router as dashboard_router
@@ -42,11 +43,18 @@ app = FastAPI(
 )
 
 # CORS middleware
-cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173").split(",")
+cors_origins_env = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173")
+try:
+    cors_origins = json.loads(cors_origins_env)
+    if isinstance(cors_origins, str):
+        cors_origins = [cors_origins]
+except Exception:
+    cors_origins = [origin.strip() for origin in cors_origins_env.split(",") if origin.strip()]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,
+    allow_origins=["*"],
+    allow_origin_regex=r"^http://localhost:\d+$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
